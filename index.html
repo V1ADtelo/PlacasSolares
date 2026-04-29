@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Coeficientes de Reparto — Autoconsumo Colectivo</title>
+    <meta name="description" content="Herramienta profesional para generar ficheros TXT de coeficientes de reparto para autoconsumo colectivo según la Orden TED/1247/2021.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 40 40" fill="none">
+                            <circle cx="20" cy="20" r="18" stroke="url(#grad1)" stroke-width="2.5"/>
+                            <circle cx="20" cy="20" r="6" fill="url(#grad1)"/>
+                            <line x1="20" y1="2" x2="20" y2="10" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="20" y1="30" x2="20" y2="38" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="2" y1="20" x2="10" y2="20" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="30" y1="20" x2="38" y2="20" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="7.3" y1="7.3" x2="12.9" y2="12.9" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="27.1" y1="27.1" x2="32.7" y2="32.7" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="7.3" y1="32.7" x2="12.9" y2="27.1" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="27.1" y1="12.9" x2="32.7" y2="7.3" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round"/>
+                            <defs>
+                                <linearGradient id="grad1" x1="0" y1="0" x2="40" y2="40">
+                                    <stop offset="0%" stop-color="#f59e0b"/>
+                                    <stop offset="100%" stop-color="#ef4444"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Generador de Coeficientes</h1>
+                        <p>Autoconsumo Colectivo · TED/1247/2021</p>
+                    </div>
+                </div>
+                <div class="header-badge">
+                    <span class="badge-dot"></span>
+                    <span>Compatible e-distribución</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Step 1: CAU Configuration -->
+            <section class="card step-card" id="step1">
+                <div class="card-header">
+                    <div class="step-number">1</div>
+                    <div>
+                        <h2>Configuración del CAU</h2>
+                        <p class="card-subtitle">Código de Autoconsumo y año de aplicación</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-group flex-2">
+                            <label for="cau-code">Código de Autoconsumo (CAU)</label>
+                            <input type="text" id="cau-code" placeholder="ES0031101111111111AA0FA000" maxlength="30">
+                            <span class="form-hint">Se usa para el nombre del fichero: [CAU]_[Año].txt</span>
+                        </div>
+                        <div class="form-group flex-1">
+                            <label for="year">Año</label>
+                            <input type="number" id="year" value="2026" min="2020" max="2035">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tipo de coeficientes</label>
+                            <div class="toggle-group">
+                                <button class="toggle-btn active" id="btn-fixed" onclick="setMode('fixed')">
+                                    <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 14a6 6 0 110-12 6 6 0 010 12z"/><circle cx="10" cy="10" r="3"/></svg>
+                                    Fijos
+                                </button>
+                                <button class="toggle-btn" id="btn-variable" onclick="setMode('variable')">
+                                    <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path d="M2 10h3l2-5 3 10 2-7 2 4h4"/></svg>
+                                    Variables (por hora)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 2: Participants -->
+            <section class="card step-card" id="step2">
+                <div class="card-header">
+                    <div class="step-number">2</div>
+                    <div>
+                        <h2>Participantes</h2>
+                        <p class="card-subtitle">CUPS y coeficientes de cada consumidor asociado</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="participants-container">
+                        <!-- Participant rows will be inserted here -->
+                    </div>
+                    <button class="btn-add" onclick="addParticipant()">
+                        <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"/></svg>
+                        Añadir participante
+                    </button>
+
+                    <!-- Sum indicator -->
+                    <div class="sum-indicator" id="sum-indicator">
+                        <div class="sum-bar">
+                            <div class="sum-fill" id="sum-fill"></div>
+                        </div>
+                        <div class="sum-text">
+                            <span>Suma de coeficientes:</span>
+                            <span class="sum-value" id="sum-value">0,000000</span>
+                            <span class="sum-target">/ 1,000000</span>
+                        </div>
+                    </div>
+
+                    <!-- Variable mode info -->
+                    <div class="info-box variable-info" id="variable-info" style="display:none;">
+                        <svg viewBox="0 0 20 20" fill="currentColor" width="20" height="20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"/></svg>
+                        <div>
+                            <strong>Modo variable (horario)</strong>
+                            <p>Los coeficientes que definas aquí se usarán como <strong>base</strong>. Para cada hora del año se generará el mismo reparto. Si necesitas un reparto diferente por franja horaria, puedes configurar <strong>perfiles tipo</strong> a continuación.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 2b: Variable Profiles (only shown in variable mode) -->
+            <section class="card step-card" id="step2b" style="display:none;">
+                <div class="card-header">
+                    <div class="step-number">2b</div>
+                    <div>
+                        <h2>Perfiles Horarios</h2>
+                        <p class="card-subtitle">Define franjas horarias con diferentes coeficientes de reparto</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="profiles-toggle">
+                        <label class="switch">
+                            <input type="checkbox" id="use-profiles" onchange="toggleProfiles()">
+                            <span class="slider"></span>
+                        </label>
+                        <span>Usar perfiles por franja horaria (si no, se usa el reparto fijo para todas las horas)</span>
+                    </div>
+                    <div id="profiles-container" style="display:none;">
+                        <div class="profile-row profile-header-row">
+                            <span class="profile-label">Franja</span>
+                            <span class="profile-hours">Horas</span>
+                            <span class="profile-coefficients">Coeficientes por participante</span>
+                        </div>
+                        <div id="profiles-list">
+                            <!-- Profile rows generated dynamically -->
+                        </div>
+                        <button class="btn-add btn-add-sm" onclick="addProfile()">
+                            <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"/></svg>
+                            Añadir franja horaria
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 3: Preview & Generate -->
+            <section class="card step-card" id="step3">
+                <div class="card-header">
+                    <div class="step-number">3</div>
+                    <div>
+                        <h2>Vista previa y descarga</h2>
+                        <p class="card-subtitle">Revisa el fichero antes de descargarlo</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="action-row">
+                        <button class="btn-primary" onclick="generatePreview()">
+                            <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                            Generar vista previa
+                        </button>
+                        <button class="btn-download" onclick="downloadFile()" id="btn-download" disabled>
+                            <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"/></svg>
+                            Descargar .TXT
+                        </button>
+                    </div>
+
+                    <!-- Validation Messages -->
+                    <div class="validation-messages" id="validation-messages" style="display:none;"></div>
+
+                    <!-- Preview -->
+                    <div class="preview-container" id="preview-container" style="display:none;">
+                        <div class="preview-header">
+                            <span class="preview-filename" id="preview-filename"></span>
+                            <span class="preview-stats" id="preview-stats"></span>
+                        </div>
+                        <pre class="preview-content" id="preview-content"></pre>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Herramienta para Gestores de Autoconsumo · Normativa: Orden TED/1247/2021 + RDL 7/2026</p>
+            <p class="footer-disclaimer">Verifica siempre el fichero con el validador oficial de e-distribución antes de enviarlo.</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
